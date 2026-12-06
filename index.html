@@ -1,0 +1,159 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#075e54">
+<title>ChatPro</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f0f2f5;color:#222}
+header{background:#075e54;color:white;padding:18px 16px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:bold}
+.actions{font-size:22px;display:flex;gap:20px}
+.tabs{display:flex;justify-content:space-around;margin-top:22px;font-weight:bold}
+.tabs span{padding:10px 8px;cursor:pointer}
+.tabs .active{border-bottom:3px solid white}
+.search{padding:12px;background:#fff}
+.search input{width:100%;border:0;background:#f0f2f5;padding:13px 16px;border-radius:25px;font-size:15px;outline:none}
+.stories{display:flex;gap:16px;overflow:auto;padding:15px;background:white}
+.story{text-align:center;min-width:65px;font-size:12px}
+.circle{width:55px;height:55px;border-radius:50%;background:#ddd;border:3px solid #25d366;display:flex;align-items:center;justify-content:center;font-size:25px;margin:auto auto 6px}
+.title{padding:15px 16px 5px;font-size:19px;font-weight:bold}
+.chat{display:flex;align-items:center;padding:13px 15px;background:white;border-bottom:1px solid #eee;cursor:pointer;gap:12px}
+.avatar{width:53px;height:53px;border-radius:50%;background:#d9eee5;display:flex;align-items:center;justify-content:center;font-size:25px;flex-shrink:0}
+.info{flex:1;min-width:0}
+.name{font-weight:bold;font-size:16px;margin-bottom:7px}
+.message{color:#777;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.time{font-size:11px;color:#888;align-self:flex-start}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:12px 4px;border-top:1px solid #ddd}
+.bottom div{text-align:center;font-size:12px;color:#666;cursor:pointer}
+.bottom b{display:block;font-size:21px;margin-bottom:4px}
+#chatScreen{display:none;position:fixed;inset:0;background:#efeae2;z-index:5;flex-direction:column}
+.chatHeader{background:#075e54;color:white;padding:14px;display:flex;align-items:center;gap:12px}
+.chatHeader button{background:none;border:0;color:white;font-size:24px}
+.chatHeader .avatar{width:43px;height:43px}
+.chatMessages{flex:1;overflow:auto;padding:15px;display:flex;flex-direction:column;gap:12px}
+.bubble{background:white;padding:12px;border-radius:12px;max-width:80%;align-self:flex-start;box-shadow:0 1px 2px #ccc}
+.mine{background:#d9fdd3;align-self:flex-end}
+.sendArea{display:flex;padding:10px;background:#f0f2f5;gap:8px}
+.sendArea input{flex:1;border:0;border-radius:25px;padding:13px;outline:none}
+.sendArea button{border:0;background:#075e54;color:white;border-radius:50%;width:45px;height:45px;font-size:20px}
+@media(min-width:700px){
+main{max-width:650px;margin:auto;background:white;min-height:80vh}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div class="logo">ChatPro</div>
+  <div class="actions"><span onclick="alert('البحث')">⌕</span><span onclick="alert('القائمة')">⋮</span></div>
+ </div>
+ <div class="tabs">
+  <span class="active" onclick="showTab('الدردشات',this)">الدردشات</span>
+  <span onclick="showTab('الحالات',this)">الحالات</span>
+  <span onclick="showTab('المكالمات',this)">المكالمات</span>
+ </div>
+</header>
+
+<main id="main">
+ <div class="search">
+  <input id="search" placeholder="🔍 ابحث عن محادثة..." oninput="filterChats()">
+ </div>
+ <div class="stories">
+  <div class="story"><div class="circle">＋</div>حالتي</div>
+  <div class="story"><div class="circle">👨</div>أحمد</div>
+  <div class="story"><div class="circle">👩</div>سارة</div>
+  <div class="story"><div class="circle">🧔</div>محمد</div>
+  <div class="story"><div class="circle">👨‍🦱</div>علي</div>
+ </div>
+ <div class="title" id="sectionTitle">كل الدردشات</div>
+ <div id="chatList">
+  <div class="chat" onclick="openChat('أحمد','👨')">
+   <div class="avatar">👨</div>
+   <div class="info"><div class="name">أحمد</div><div class="message">السلام عليكم، كيفك؟</div></div>
+   <div class="time">10:30 ص</div>
+  </div>
+  <div class="chat" onclick="openChat('سارة','👩')">
+   <div class="avatar">👩</div>
+   <div class="info"><div class="name">سارة</div><div class="message">أرسلت صورة 📷</div></div>
+   <div class="time">9:45 ص</div>
+  </div>
+  <div class="chat" onclick="openChat('محمد','🧔')">
+   <div class="avatar">🧔</div>
+   <div class="info"><div class="name">محمد</div><div class="message">شكراً يا غالي ❤️</div></div>
+   <div class="time">أمس</div>
+  </div>
+  <div class="chat" onclick="openChat('علي','👨‍🦱')">
+   <div class="avatar">👨‍🦱</div>
+   <div class="info"><div class="name">علي</div><div class="message">نشوفك على خير</div></div>
+   <div class="time">أمس</div>
+  </div>
+ </div>
+</main>
+
+<nav class="bottom">
+ <div onclick="showTab('الدردشات')"><b>💬</b>الدردشات</div>
+ <div onclick="showTab('الحالات')"><b>◉</b>الحالات</div>
+ <div onclick="showTab('المكالمات')"><b>📞</b>المكالمات</div>
+ <div onclick="showTab('الإعدادات')"><b>⚙️</b>الإعدادات</div>
+</nav>
+
+<div id="chatScreen">
+ <div class="chatHeader">
+  <button onclick="closeChat()">‹</button>
+  <div class="avatar" id="personAvatar">👨</div>
+  <div><b id="personName">أحمد</b><div style="font-size:12px">متصل الآن</div></div>
+ </div>
+ <div class="chatMessages" id="messages">
+  <div class="bubble">السلام عليكم 👋</div>
+  <div class="bubble mine">وعليكم السلام ورحمة الله ❤️</div>
+ </div>
+ <div class="sendArea">
+  <input id="messageInput" placeholder="اكتب رسالة..." onkeydown="if(event.key==='Enter')sendMessage()">
+  <button onclick="sendMessage()">➤</button>
+ </div>
+</div>
+
+<script>
+function openChat(name,emoji){
+ document.getElementById('personName').textContent=name;
+ document.getElementById('personAvatar').textContent=emoji;
+ document.getElementById('chatScreen').style.display='flex';
+}
+function closeChat(){
+ document.getElementById('chatScreen').style.display='none';
+}
+function sendMessage(){
+ const input=document.getElementById('messageInput');
+ const value=input.value.trim();
+ if(!value)return;
+ const msg=document.createElement('div');
+ msg.className='bubble mine';
+ msg.textContent=value;
+ document.getElementById('messages').appendChild(msg);
+ input.value='';
+ document.getElementById('messages').scrollTop=999999;
+}
+function filterChats(){
+ const q=document.getElementById('search').value.toLowerCase();
+ document.querySelectorAll('#chatList .chat').forEach(chat=>{
+ chat.style.display=chat.textContent.toLowerCase().includes(q)?'flex':'none';
+ });
+}
+function showTab(name,el){
+ document.getElementById('sectionTitle').textContent=name;
+ if(el){
+ document.querySelectorAll('.tabs span').forEach(x=>x.classList.remove('active'));
+ el.classList.add('active');
+ }
+ if(name!=='الدردشات'){
+ alert('قسم '+name+' سنضيفه في المراحل القادمة');
+ }
+}
+</script>
+</body>
+</html>
